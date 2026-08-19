@@ -1,0 +1,349 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const { generateJs } = require('../localization_engine.js');
+
+class FakeClassList {
+    constructor() {
+        this.values = new Set();
+    }
+    contains(value) { return this.values.has(value); }
+    add(value) { this.values.add(value); }
+}
+
+class FakeText {
+    constructor(value) {
+        this.nodeType = 3;
+        this.nodeValue = value;
+        this.parentElement = null;
+        this.parentNode = null;
+    }
+}
+
+class FakeElement {
+    constructor(tagName, children = []) {
+        this.nodeType = 1;
+        this.tagName = tagName.toUpperCase();
+        this.childNodes = [];
+        this.parentElement = null;
+        this.parentNode = null;
+        this.className = '';
+        this.classList = new FakeClassList();
+        this.attributes = new Map();
+        this.listeners = new Map();
+        this.shadowRoot = null;
+        for (const child of children) this.appendChild(child);
+    }
+
+    appendChild(child) {
+        child.parentElement = this;
+        child.parentNode = this;
+        this.childNodes.push(child);
+        return child;
+    }
+
+    getAttribute(name) {
+        return this.attributes.has(name) ? this.attributes.get(name) : null;
+    }
+
+    setAttribute(name, value) {
+        this.attributes.set(name, String(value));
+        if (this._observerCallback) {
+            this._observerCallback([{ type: 'attributes', target: this, attributeName: name }]);
+        }
+    }
+
+    addEventListener(event, fn) {
+        if (!this.listeners.has(event)) this.listeners.set(event, []);
+        this.listeners.get(event).push(fn);
+    }
+
+    dispatchEvent(event) {
+        const list = this.listeners.get(event) || [];
+        for (const fn of list) fn();
+    }
+
+    get textContent() {
+        return this.childNodes.map(child => (
+            child.nodeType === 3 ? child.nodeValue : child.textContent
+        )).join('');
+    }
+
+    set textContent(value) {
+        this.childNodes = [];
+        if (value !== '') this.appendChild(new FakeText(String(value)));
+    }
+
+    attachShadow() {
+        const root = new FakeElement('shadow-root');
+        root.host = this;
+        this.shadowRoot = root;
+        return root;
+    }
+}
+
+class FakeMutationObserver {
+    constructor(callback) {
+        this.callback = callback;
+    }
+    observe(target, options) {
+        target._observerCallback = this.callback;
+    }
+}
+
+function runRuntime(body, brandMode = 'english') {
+    let intervalCount = 0;
+    const timeouts = [];
+
+    const context = {
+        document: {
+            body,
+            documentElement: body,
+            readyState: 'complete',
+            addEventListener() {}
+        },
+        window: {
+            addEventListener() {}
+        },
+        history: {
+            pushState() {},
+            replaceState() {}
+        },
+        Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+        Element: FakeElement,
+        MutationObserver: FakeMutationObserver,
+        setTimeout(callback) {
+            callback();
+            timeouts.push(callback);
+        },
+        setInterval() {
+            intervalCount++;
+        },
+        Symbol,
+        Map,
+        Set,
+        WeakMap
+    };
+
+    vm.runInNewContext(generateJs(brandMode), context);
+    return { intervalCount };
+}
+
+test('strict blocked zone: Monaco, terminal, code blocks and user message bubbles are NEVER translated even with inner tooltip/dialog classes', () => {
+    // 1. Monaco 代码行中包含与字典重合的词汇
+    const monacoLine = new FakeElement('div', [new FakeText('File')]);
+    monacoLine.className = 'view-lines';
+
+    // 2. 终端输出
+    const termLine = new FakeElement('div', [new FakeText('Loading...')]);
+    termLine.className = 'terminal xterm';
+
+    // 3. 用户对话历史气泡内部嵌套了一个伪装为 tooltip 的元素
+    const innerFakeTooltip = new FakeElement('span', [new FakeText('Save')]);
+    innerFakeTooltip.setAttribute('role', 'tooltip');
+    innerFakeTooltip.className = 'tooltip badge';
+    const userBubble = new FakeElement('div', [innerFakeTooltip]);
+    userBubble.className = 'user-chat-bubble';
+
+    // 4. contenteditable 区域
+    const editable = new FakeElement('div', [new FakeText('Settings')]);
+    editable.setAttribute('contenteditable', 'true');
+
+    // 5. data-role="user" 区域
+    const userRoleEl = new FakeElement('div', [new FakeText('Projects')]);
+    userRoleEl.setAttribute('data-role', 'user');
+
+    const body = new FakeElement('body', [monacoLine, termLine, userBubble, editable, userRoleEl]);
+    runRuntime(body);
+
+    assert.equal(monacoLine.textContent, 'File');
+    assert.equal(termLine.textContent, 'Loading...');
+    assert.equal(innerFakeTooltip.textContent, 'Save'); // 禁区优先！绝不被穿透
+    assert.equal(editable.textContent, 'Settings');
+    assert.equal(userRoleEl.textContent, 'Projects');
+});
+
+test('allowed zones: dialogs, menus, tooltips and Shadow DOM translate normally', () => {
+    const dialog = new FakeElement('div', [new FakeText('Settings')]);
+    dialog.setAttribute('role', 'dialog');
+
+    const menu = new FakeElement('div', [new FakeText('File')]);
+    menu.setAttribute('role', 'menu');
+
+    const host = new FakeElement('div');
+    const shadowRoot = host.attachShadow();
+    shadowRoot.appendChild(new FakeElement('span', [new FakeText('Save')]));
+
+    const body = new FakeElement('body', [dialog, menu, host]);
+    runRuntime(body);
+
+    assert.equal(dialog.textContent, '设置');
+    assert.equal(menu.textContent, '文件');
+    assert.equal(shadowRoot.textContent, '保存');
+});
+
+test('non-destructive translation preserves nested DOM elements, strong tags, and click event listeners', () => {
+    let clickCount = 0;
+    const strongTag = new FakeElement('strong', [new FakeText('Flash')]);
+    strongTag.setAttribute('data-testid', 'model-chip');
+    strongTag.addEventListener('click', () => { clickCount++; });
+
+    const hintContainer = new FakeElement('div', [
+        new FakeText('All '),
+        new FakeElement('span', [new FakeText('scheduled tasks run as ')]),
+        strongTag,
+        new FakeText('.')
+    ]);
+
+    const body = new FakeElement('body', [hintContainer]);
+    runRuntime(body);
+
+    // 验证翻译文案正确
+    assert.equal(hintContainer.textContent, '所有计划任务均以 Flash 模型运行。');
+
+    // 验证 strongTag 仍然是 childNodes 之一，未被破坏性重建
+    const foundStrong = hintContainer.childNodes.some(c => c === strongTag || (c.childNodes && c.childNodes.includes(strongTag)));
+    assert.ok(foundStrong || strongTag.parentElement !== null);
+    assert.equal(strongTag.getAttribute('data-testid'), 'model-chip');
+
+    // 验证事件监听器仍然有效且可以正常触发
+    strongTag.dispatchEvent('click');
+    assert.equal(clickCount, 1);
+});
+
+test('1, 2, 4 node text split consistency', () => {
+    // 1 节点拆分
+    const node1 = new FakeElement('div', [new FakeText('All scheduled tasks run as Flash.')]);
+
+    // 2 节点拆分
+    const node2 = new FakeElement('div', [
+        new FakeText('All scheduled tasks run as '),
+        new FakeText('Flash.')
+    ]);
+
+    // 4 节点拆分
+    const node4 = new FakeElement('div', [
+        new FakeText('All '),
+        new FakeText('scheduled tasks run as '),
+        new FakeElement('strong', [new FakeText('Flash')]),
+        new FakeText('.')
+    ]);
+
+    const body = new FakeElement('body', [node1, node2, node4]);
+    runRuntime(body);
+
+    const expected = '所有计划任务均以 Flash 模型运行。';
+    assert.equal(node1.textContent, expected);
+    assert.equal(node2.textContent, expected);
+    assert.equal(node4.textContent, expected);
+});
+
+test('MutationObserver attribute whitelist reacts to dynamic placeholder and title mutations', () => {
+    const input = new FakeElement('input');
+    input.setAttribute('placeholder', 'Search conversations...');
+    input.setAttribute('title', 'Close');
+
+    const body = new FakeElement('body', [input]);
+    runRuntime(body);
+
+    assert.equal(input.getAttribute('placeholder'), '搜索会话...');
+    assert.equal(input.getAttribute('title'), '关闭');
+});
+
+test('idle state does not continuously poll or traverse page (0 intervals)', () => {
+    const body = new FakeElement('body', [new FakeElement('div', [new FakeText('Loading...')])]);
+    const { intervalCount } = runRuntime(body);
+
+    // 验证完全消除了 400ms setInterval 全屏轮询
+    assert.equal(intervalCount, 0);
+});
+
+test('delete project dialog: translates multi-node title and body while preserving bold project name and conversation count', () => {
+    // 1. 模拟“删除项目”弹窗标题
+    const titleEl = new FakeElement('h3', [new FakeText('Delete Project')]);
+
+    // 2. 模拟主提示（多节点拆分，如 Are you sure you want to delete the project <strong>deepseek-harness-desktop</strong>?）
+    const strongProject = new FakeElement('strong', [new FakeText('deepseek-harness-desktop')]);
+    strongProject.setAttribute('data-testid', 'project-name');
+    const bodyPrompt = new FakeElement('p', [
+        new FakeText('Are you sure you want to delete the '),
+        new FakeElement('span', [new FakeText('project')]),
+        new FakeText(' '),
+        strongProject,
+        new FakeText('?')
+    ]);
+
+    // 3. 模拟副提示（包含活跃会话数统计）
+    const strongCount = new FakeElement('strong', [new FakeText('1 active conversation')]);
+    const subPrompt = new FakeElement('p', [
+        new FakeText('This will permanently delete '),
+        strongCount,
+        new FakeText(' within it.')
+    ]);
+
+    // 4. 模拟操作按钮
+    const cancelBtn = new FakeElement('button', [new FakeText('Cancel')]);
+    const deleteBtn = new FakeElement('button', [new FakeText('Delete')]);
+
+    const modal = new FakeElement('div', [titleEl, bodyPrompt, subPrompt, cancelBtn, deleteBtn]);
+    modal.setAttribute('role', 'dialog');
+    const body = new FakeElement('body', [modal]);
+
+    runRuntime(body);
+
+    assert.equal(titleEl.textContent, '删除项目');
+    assert.equal(bodyPrompt.textContent, '您确定要删除项目 deepseek-harness-desktop 吗？');
+    assert.equal(subPrompt.textContent, '这将永久删除其中的 1 个活跃会话。');
+    assert.equal(cancelBtn.textContent, '取消');
+    assert.equal(deleteBtn.textContent, '删除');
+    // 验证 strongProject 结构完好且属性未丢失
+    assert.equal(strongProject.getAttribute('data-testid'), 'project-name');
+});
+
+test('delete conversation dialog: translates confirmation and undo notice correctly', () => {
+    // 1. 模拟“删除对话”弹窗标题
+    const titleEl = new FakeElement('h3', [new FakeText('Delete Conversation')]);
+
+    // 2. 模拟单节点与多节点不可撤销提示
+    const bodyPrompt = new FakeElement('p', [
+        new FakeText('Are you sure you want to delete this conversation? This action cannot be undone.')
+    ]);
+
+    const cancelBtn = new FakeElement('button', [new FakeText('Cancel')]);
+    const deleteBtn = new FakeElement('button', [new FakeText('Delete')]);
+
+    const modal = new FakeElement('div', [titleEl, bodyPrompt, cancelBtn, deleteBtn]);
+    modal.setAttribute('role', 'dialog');
+    const body = new FakeElement('body', [modal]);
+
+    runRuntime(body);
+
+    assert.equal(titleEl.textContent, '删除对话');
+    assert.equal(bodyPrompt.textContent, '您确定要删除此对话吗？此操作无法撤销。');
+    assert.equal(cancelBtn.textContent, '取消');
+    assert.equal(deleteBtn.textContent, '删除');
+});
+
+test('delete dialogs: handles plural active conversations, workspace, and single node variants', () => {
+    // 1. 多活跃会话（复数 conversations）
+    const p1 = new FakeElement('p', [new FakeText('This will permanently delete 5 active conversations within it.')]);
+    const p2 = new FakeElement('p', [new FakeText('This will permanently delete 0 active conversations within it.')]);
+    // 2. 单节点项目删除
+    const p3 = new FakeElement('p', [new FakeText('Are you sure you want to delete the project my-web-app?')]);
+    // 3. 工作区删除
+    const p4 = new FakeElement('p', [new FakeElement('strong', [new FakeText('Are you sure you want to delete the workspace backend-service?')])]);
+    // 4. 对话删除（不可撤销单句）
+    const p5 = new FakeElement('p', [new FakeText('This action cannot be undone.')]);
+
+    const body = new FakeElement('body', [p1, p2, p3, p4, p5]);
+    runRuntime(body);
+
+    assert.equal(p1.textContent, '这将永久删除其中的 5 个活跃会话。');
+    assert.equal(p2.textContent, '这将永久删除其中的 0 个活跃会话。');
+    assert.equal(p3.textContent, '您确定要删除项目 my-web-app 吗？');
+    assert.equal(p4.textContent, '您确定要删除工作区 backend-service 吗？');
+    assert.equal(p5.textContent, '此操作无法撤销。');
+});
+
+

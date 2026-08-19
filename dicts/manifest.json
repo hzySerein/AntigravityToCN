@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "2.0.0",
+  "name": "Antigravity Chinese Localization Manifest",
+  "loadingOrder": [
+    "dicts/exact/common.json",
+    "dicts/exact/menu_nav.json",
+    "dicts/exact/page_agents.json",
+    "dicts/exact/page_mcp_knowledge.json",
+    "dicts/exact/page_settings.json",
+    "dicts/exact/page_workspaces.json"
+  ],
+  "templatesFile": "dicts/templates.json",
+  "allowlistFile": "dicts/allowlist.json"
+}

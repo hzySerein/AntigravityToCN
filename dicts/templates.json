@@ -1,0 +1,381 @@
+{
+  "version": "2.0.0",
+  "description": "Antigravity Declarative Dynamic Templates",
+  "templates": [
+    {
+      "id": "scheduled_task_runs",
+      "type": "template",
+      "pattern": "^(?:(All|全部)\\s*)?(scheduled?\\s+)?tasks?\\s+runs?\\s*(?:as|on|with)\\s+(.+?)([\\.\\?!]?)$",
+      "flags": "i",
+      "captures": [
+        { "name": "all", "index": 1, "transform": "scheduled_all_prefix" },
+        { "name": "task", "index": 2, "transform": "scheduled_task_prefix" },
+        { "name": "model", "index": 3, "transform": "preserve" },
+        { "name": "punct", "index": 4, "transform": "preserve" }
+      ],
+      "template": "{all}{task}均以 {model} 模型运行。",
+      "description": "计划任务模型声明"
+    },
+    {
+      "id": "worked_for",
+      "type": "template",
+      "pattern": "^Worked for\\s+(.+)$",
+      "flags": "i",
+      "captures": [
+        { "name": "time", "index": 1, "transform": "duration" }
+      ],
+      "template": "运行耗时 {time}",
+      "description": "智能体运行耗时统计"
+    },
+    {
+      "id": "thought_for",
+      "type": "template",
+      "pattern": "^Thought for\\s+(.+)$",
+      "flags": "i",
+      "captures": [
+        { "name": "time", "index": 1, "transform": "duration" }
+      ],
+      "template": "思考耗时 {time}",
+      "description": "思维链思考耗时统计"
+    },
+    {
+      "id": "generating_for",
+      "type": "template",
+      "pattern": "^Generating for\\s+(.+)$",
+      "flags": "i",
+      "captures": [
+        { "name": "time", "index": 1, "transform": "duration" }
+      ],
+      "template": "生成耗时 {time}",
+      "description": "代码生成耗时统计"
+    },
+    {
+      "id": "refreshes_in",
+      "type": "template",
+      "pattern": "^Refreshes in\\s+(.+)$",
+      "flags": "i",
+      "captures": [
+        { "name": "time", "index": 1, "transform": "duration" }
+      ],
+      "template": "{time} 后刷新",
+      "description": "额度刷新倒计时"
+    },
+    {
+      "id": "limit_refresh_weekly",
+      "type": "template",
+      "pattern": "^You have used some of your weekly limit,?\\s*it will fully refresh in\\s*(.+?)\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "time", "index": 1, "transform": "duration" }
+      ],
+      "template": "您已使用了部分每周限制，将在 {time} 后完全刷新。",
+      "description": "每周额度刷新提示"
+    },
+    {
+      "id": "limit_refresh_5hour",
+      "type": "template",
+      "pattern": "^You have used some of your 5-hour limit,?\\s*it will fully refresh in\\s*(.+?)\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "time", "index": 1, "transform": "duration" }
+      ],
+      "template": "您已使用了部分 5 小时限制，将在 {time} 后完全刷新。",
+      "description": "5 小时额度刷新提示"
+    },
+    {
+      "id": "error_id",
+      "type": "template",
+      "pattern": "^Error ID:\\s*(.*)$",
+      "flags": "i",
+      "captures": [
+        { "name": "id", "index": 1, "transform": "colon_suffix" }
+      ],
+      "template": "错误 ID:{id}",
+      "description": "错误追踪 ID"
+    },
+    {
+      "id": "last_prompt",
+      "type": "template",
+      "pattern": "^Last prompt:\\s*(.*)$",
+      "flags": "i",
+      "captures": [
+        { "name": "content", "index": 1, "transform": "colon_suffix" }
+      ],
+      "template": "最近提示词:{content}",
+      "description": "历史提示词记录"
+    },
+    {
+      "id": "last_message",
+      "type": "template",
+      "pattern": "^Last message:\\s*(.*)$",
+      "flags": "i",
+      "captures": [
+        { "name": "content", "index": 1, "transform": "colon_suffix" }
+      ],
+      "template": "最后一条消息:{content}",
+      "description": "会话末尾消息摘要"
+    },
+    {
+      "id": "project_worktree",
+      "type": "template",
+      "pattern": "^Project worktree:\\s*(.*)$",
+      "flags": "i",
+      "captures": [
+        { "name": "content", "index": 1, "transform": "colon_suffix" }
+      ],
+      "template": "项目工作区树:{content}",
+      "description": "项目工作区树路径"
+    },
+    {
+      "id": "project_colon",
+      "type": "template",
+      "pattern": "^Project:\\s*(.*)$",
+      "flags": "i",
+      "captures": [
+        { "name": "content", "index": 1, "transform": "colon_suffix" }
+      ],
+      "template": "项目:{content}",
+      "description": "项目前缀标注"
+    },
+    {
+      "id": "worktree_colon",
+      "type": "template",
+      "pattern": "^Worktree:\\s*(.*)$",
+      "flags": "i",
+      "captures": [
+        { "name": "content", "index": 1, "transform": "colon_suffix" }
+      ],
+      "template": "工作区树:{content}",
+      "description": "工作区树前缀标注"
+    },
+    {
+      "id": "show_breakdowns",
+      "type": "template",
+      "pattern": "^Show\\s+(\\d+)\\s+breakdowns?$",
+      "flags": "i",
+      "captures": [
+        { "name": "count", "index": 1, "transform": "preserve" }
+      ],
+      "template": "显示 {count} 项明细",
+      "description": "明细项折叠展开"
+    },
+    {
+      "id": "customization_budget",
+      "type": "template",
+      "pattern": "^(\\d+(?:\\.\\d+)?%)\\s+of the customization budget is available\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "percent", "index": 1, "transform": "preserve" }
+      ],
+      "template": "个性化预算剩余 {percent}。",
+      "description": "自定义预算百分比"
+    },
+    {
+      "id": "available_ai_credits",
+      "type": "template",
+      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "flags": "i",
+      "captures": [
+        { "name": "count", "index": 1, "transform": "preserve" }
+      ],
+      "template": "可用 AI 额度: {count}",
+      "description": "AI 点数额度"
+    },
+    {
+      "id": "version_format",
+      "type": "template",
+      "pattern": "^Version\\s+([\\d\\.]+)$",
+      "flags": "i",
+      "captures": [
+        { "name": "version", "index": 1, "transform": "preserve" }
+      ],
+      "template": "版本 {version}",
+      "description": "版本号格式化"
+    },
+    {
+      "id": "relative_time",
+      "type": "template",
+      "pattern": "^(\\d+)(s|m|h|d|w|mo|yr)$",
+      "flags": "i",
+      "captures": [
+        { "name": "num", "index": 1, "transform": "preserve" },
+        { "name": "unit", "index": 2, "transform": "relative_time_unit" }
+      ],
+      "template": "{num}{unit}",
+      "description": "简短相对时间"
+    },
+    {
+      "id": "learn_more_about",
+      "type": "template",
+      "pattern": "^Learn more about\\s+(.+)$",
+      "flags": "i",
+      "captures": [
+        { "name": "preset", "index": 1, "transform": "dictionary_or_preset" }
+      ],
+      "template": "了解更多关于 {preset} 的信息",
+      "description": "了解更多引导链接"
+    },
+    {
+      "id": "also_includes",
+      "type": "template",
+      "pattern": "^Also includes\\s+(.+?)\\s+when working in this project\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "item", "index": 1, "transform": "dictionary" }
+      ],
+      "template": "在此项目中工作时，同时包含 {item}。",
+      "description": "项目包含依赖特性说明"
+    },
+    {
+      "id": "server_high_traffic",
+      "type": "template",
+      "pattern": "^(Error:?\\s*)?Our servers are experiencing high traffic right now,?\\s*please try again in a minute\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "err", "index": 1, "transform": "error_prefix" }
+      ],
+      "template": "{err}我们的服务器当前流量过高，请稍后一分钟后再试。",
+      "description": "服务器高负载错误提示"
+    },
+    {
+      "id": "customization_guide_desc",
+      "type": "template",
+      "pattern": "^Comprehensive guide and reference for the Antigravity Customization System",
+      "flags": "i",
+      "captures": [],
+      "template": "Antigravity 自定义系统的综合指南与参考手册。用于解释自定义项（技能、规则、插件、Hook 和 MCP 服务器）的工作原理、加载优先级、发现机制及创建配置方法。",
+      "description": "自定义系统指南描述"
+    },
+    {
+      "id": "to_be_installed_invoked",
+      "type": "template",
+      "pattern": "^to be installed[\\s\\S]*invoked by typing",
+      "flags": "i",
+      "captures": [],
+      "template": "才能运行。可以通过在对话输入框中输入",
+      "description": "插件前置安装提示"
+    },
+    {
+      "id": "to_be_installed",
+      "type": "template",
+      "pattern": "^to be installed",
+      "flags": "i",
+      "captures": [],
+      "template": "才能运行。",
+      "description": "待安装提示"
+    },
+    {
+      "id": "browser_subagent_invoked",
+      "type": "template",
+      "pattern": "^the browser subagent can be invoked by typing",
+      "flags": "i",
+      "captures": [],
+      "template": "可以通过在对话输入框中输入",
+      "description": "浏览器子智能体调用提示"
+    },
+    {
+      "id": "delete_item_confirm",
+      "type": "template",
+      "pattern": "^Are you sure you want to delete the\\s+(project|workspace|conversation|agent)\\s+(.+?)\\??$",
+      "flags": "i",
+      "captures": [
+        { "name": "type", "index": 1, "transform": "dictionary" },
+        { "name": "name", "index": 2, "transform": "preserve" }
+      ],
+      "template": "您确定要删除{type} {name} 吗？",
+      "description": "删除项目/工作区/会话/智能体确认提示"
+    },
+    {
+      "id": "delete_item_no_the_confirm",
+      "type": "template",
+      "pattern": "^Are you sure you want to delete\\s+(project|workspace|conversation|agent)\\s+(.+?)\\??$",
+      "flags": "i",
+      "captures": [
+        { "name": "type", "index": 1, "transform": "dictionary" },
+        { "name": "name", "index": 2, "transform": "preserve" }
+      ],
+      "template": "您确定要删除{type} {name} 吗？",
+      "description": "删除项目/工作区/会话/智能体确认提示（无 the）"
+    },
+    {
+      "id": "delete_active_conversations_within",
+      "type": "template",
+      "pattern": "^This will permanently delete\\s+(\\d+)\\s+active\\s+conversations?\\s+within it\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "count", "index": 1, "transform": "preserve" }
+      ],
+      "template": "这将永久删除其中的 {count} 个活跃会话。",
+      "description": "删除项目内包含的活跃会话数提示"
+    },
+    {
+      "id": "delete_conversations_within",
+      "type": "template",
+      "pattern": "^This will permanently delete\\s+(\\d+)\\s+conversations?\\s+within it\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "count", "index": 1, "transform": "preserve" }
+      ],
+      "template": "这将永久删除其中的 {count} 个会话。",
+      "description": "删除项目内包含的会话数提示"
+    },
+    {
+      "id": "delete_active_conversations_count",
+      "type": "template",
+      "pattern": "^This will permanently delete\\s+(\\d+)\\s+active\\s+conversations?\\.?$",
+      "flags": "i",
+      "captures": [
+        { "name": "count", "index": 1, "transform": "preserve" }
+      ],
+      "template": "这将永久删除 {count} 个活跃会话。",
+      "description": "删除活跃会话数提示"
+    },
+    {
+      "id": "active_conversations_count",
+      "type": "template",
+      "pattern": "^(\\d+)\\s+active\\s+conversations?$",
+      "flags": "i",
+      "captures": [
+        { "name": "count", "index": 1, "transform": "preserve" }
+      ],
+      "template": "{count} 个活跃会话",
+      "description": "活跃会话计数标签"
+    },
+    {
+      "id": "delete_conversation_confirm_undone",
+      "type": "template",
+      "pattern": "^Are you sure you want to delete this conversation\\?\\s*This action cannot be undone\\.?$",
+      "flags": "i",
+      "captures": [],
+      "template": "您确定要删除此对话吗？此操作无法撤销。",
+      "description": "删除对话不可撤销确认"
+    },
+    {
+      "id": "delete_project_confirm_undone",
+      "type": "template",
+      "pattern": "^Are you sure you want to delete this project\\?\\s*This action cannot be undone\\.?$",
+      "flags": "i",
+      "captures": [],
+      "template": "您确定要删除此项目吗？此操作无法撤销。",
+      "description": "删除项目不可撤销确认"
+    },
+    {
+      "id": "delete_workspace_confirm_undone",
+      "type": "template",
+      "pattern": "^Are you sure you want to delete this workspace\\?\\s*This action cannot be undone\\.?$",
+      "flags": "i",
+      "captures": [],
+      "template": "您确定要删除此工作区吗？此操作无法撤销。",
+      "description": "删除工作区不可撤销确认"
+    },
+    {
+      "id": "delete_all_active_conversations_within",
+      "type": "template",
+      "pattern": "^This will permanently delete all active conversations within it\\.?$",
+      "flags": "i",
+      "captures": [],
+      "template": "这将永久删除其中包含的所有活跃会话。",
+      "description": "删除所有活跃会话提示"
+    }
+  ]
+}

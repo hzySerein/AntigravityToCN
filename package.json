@@ -1,0 +1,34 @@
+{
+  "name": "antigravity-to-cn",
+  "version": "2.0.0",
+  "description": "Google Antigravity 2.0 中文深度汉化与一键事务化安装工具",
+  "main": "localization_engine.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "gate": "node scripts/release_gate.js",
+    "release:pack": "node scripts/build_release.js",
+    "audit": "node localization_engine.js --audit",
+    "dry-run": "node localization_engine.js --dry-run",
+    "install:cn": "node localization_engine.js",
+    "restore": "node localization_engine.js --huifu"
+  },
+  "keywords": [
+    "antigravity",
+    "localization",
+    "chinese",
+    "electron",
+    "asar"
+  ],
+  "author": "hzySerein",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hzySerein/AntigravityToCN.git"
+  },
+  "bundleDependencies": [
+    "@electron/asar"
+  ],
+  "dependencies": {
+    "@electron/asar": "3.2.14"
+  }
+}

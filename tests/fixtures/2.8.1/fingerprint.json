@@ -1,0 +1,14 @@
+{
+  "version": "2.8.1",
+  "targetApp": "Antigravity",
+  "snippets": {
+    "ipcHandlers.snippet.js": "e43e8d11744e57fd337feb5ac65b0c0608facfe797df9405f101546733977e0d",
+    "loadingOverlay.snippet.js": "a3903518902b497e42fb37a5e63fdd1ac2c4079ac14d6bdd69b76add6ca08cf3",
+    "main.snippet.js": "5ae83b3067935ed2e65295319dd80ead0d3293bfe4c1c3b37684c096167b9054",
+    "menu.snippet.js": "80348da31fcd516ff8caf7a7146207f4790c16e44eaf08f9f9464144131b00a4",
+    "preload.snippet.js": "a5d17f797d2b50d8b36339ba1df2b09aaff4d5f30539aaef83ebe45793e93c02",
+    "tray.snippet.js": "37a52b035616da20a621b7457b50b9cd6531f1070f8fa2259c01e21f059cd037",
+    "updater.snippet.js": "752d562a99c1152f081b053e12b627a2d8ce1e28d106a31ffd3adbad3df25e93",
+    "wizardHtml.snippet.js": "f5af65f23a5f44292bc4fa76fe55f405e2add7eed673b0384f41c9264caa2c96"
+  }
+}
