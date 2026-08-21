@@ -346,4 +346,26 @@ test('delete dialogs: handles plural active conversations, workspace, and single
     assert.equal(p5.textContent, '此操作无法撤销。');
 });
 
+test('project settings danger zone: translates permanently delete with project name and active conversations', () => {
+    // 模拟设置页中 "Permanently delete <strong data-testid='project-name'>AntigravityToCN</strong> including 3 active conversations."
+    const p1 = new FakeElement('p', [
+        new FakeText('Permanently delete '),
+        new FakeElement('strong', [new FakeText('AntigravityToCN')]),
+        new FakeText(' including 3 active conversations.')
+    ]);
+
+    const p2 = new FakeElement('p', [
+        new FakeText('Permanently delete '),
+        new FakeElement('strong', [new FakeText('MyAwesomeProject')]),
+        new FakeText(' and all of its conversations.')
+    ]);
+
+    const body = new FakeElement('body', [p1, p2]);
+    runRuntime(body);
+
+    assert.equal(p1.textContent, '永久删除 AntigravityToCN，包括其中的 3 个活跃会话。');
+    assert.equal(p2.textContent, '永久删除 MyAwesomeProject 及其所有会话记录。');
+});
+
+
 

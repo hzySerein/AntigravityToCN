@@ -3,15 +3,96 @@
   "description": "Antigravity Declarative Dynamic Templates",
   "templates": [
     {
+      "id": "delete_project_including_active_conversations",
+      "type": "template",
+      "pattern": "^Permanently delete\\s+(.+?)\\s+including\\s+(\\d+)\\s*(?:active\\s+conversations?|conversations?|个活跃会话|个会话)\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "name",
+          "index": 1,
+          "transform": "preserve"
+        },
+        {
+          "name": "count",
+          "index": 2,
+          "transform": "preserve"
+        }
+      ],
+      "template": "永久删除 {name}，包括其中的 {count} 个活跃会话。",
+      "description": "删除项目及活跃会话提示"
+    },
+    {
+      "id": "delete_project_including_all_conversations",
+      "type": "template",
+      "pattern": "^Permanently delete\\s+(.+?)\\s+including all of its conversations\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "name",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "永久删除 {name}，包括其所有会话记录。",
+      "description": "删除项目包括其所有会话提示"
+    },
+    {
+      "id": "delete_project_and_all_conversations",
+      "type": "template",
+      "pattern": "^Permanently delete\\s+(.+?)\\s+and all of its conversations\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "name",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "永久删除 {name} 及其所有会话记录。",
+      "description": "删除项目及其所有会话提示"
+    },
+    {
+      "id": "delete_project_simple",
+      "type": "template",
+      "pattern": "^Permanently delete\\s+(.+?)\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "name",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "永久删除 {name}。",
+      "description": "永久删除项目提示"
+    },
+    {
       "id": "scheduled_task_runs",
       "type": "template",
       "pattern": "^(?:(All|全部)\\s*)?(scheduled?\\s+)?tasks?\\s+runs?\\s*(?:as|on|with)\\s+(.+?)([\\.\\?!]?)$",
       "flags": "i",
       "captures": [
-        { "name": "all", "index": 1, "transform": "scheduled_all_prefix" },
-        { "name": "task", "index": 2, "transform": "scheduled_task_prefix" },
-        { "name": "model", "index": 3, "transform": "preserve" },
-        { "name": "punct", "index": 4, "transform": "preserve" }
+        {
+          "name": "all",
+          "index": 1,
+          "transform": "scheduled_all_prefix"
+        },
+        {
+          "name": "task",
+          "index": 2,
+          "transform": "scheduled_task_prefix"
+        },
+        {
+          "name": "model",
+          "index": 3,
+          "transform": "preserve"
+        },
+        {
+          "name": "punct",
+          "index": 4,
+          "transform": "preserve"
+        }
       ],
       "template": "{all}{task}均以 {model} 模型运行。",
       "description": "计划任务模型声明"
@@ -22,7 +103,11 @@
       "pattern": "^Worked for\\s+(.+)$",
       "flags": "i",
       "captures": [
-        { "name": "time", "index": 1, "transform": "duration" }
+        {
+          "name": "time",
+          "index": 1,
+          "transform": "duration"
+        }
       ],
       "template": "运行耗时 {time}",
       "description": "智能体运行耗时统计"
@@ -33,7 +118,11 @@
       "pattern": "^Thought for\\s+(.+)$",
       "flags": "i",
       "captures": [
-        { "name": "time", "index": 1, "transform": "duration" }
+        {
+          "name": "time",
+          "index": 1,
+          "transform": "duration"
+        }
       ],
       "template": "思考耗时 {time}",
       "description": "思维链思考耗时统计"
@@ -44,7 +133,11 @@
       "pattern": "^Generating for\\s+(.+)$",
       "flags": "i",
       "captures": [
-        { "name": "time", "index": 1, "transform": "duration" }
+        {
+          "name": "time",
+          "index": 1,
+          "transform": "duration"
+        }
       ],
       "template": "生成耗时 {time}",
       "description": "代码生成耗时统计"
@@ -55,7 +148,11 @@
       "pattern": "^Refreshes in\\s+(.+)$",
       "flags": "i",
       "captures": [
-        { "name": "time", "index": 1, "transform": "duration" }
+        {
+          "name": "time",
+          "index": 1,
+          "transform": "duration"
+        }
       ],
       "template": "{time} 后刷新",
       "description": "额度刷新倒计时"
@@ -66,7 +163,11 @@
       "pattern": "^You have used some of your weekly limit,?\\s*it will fully refresh in\\s*(.+?)\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "time", "index": 1, "transform": "duration" }
+        {
+          "name": "time",
+          "index": 1,
+          "transform": "duration"
+        }
       ],
       "template": "您已使用了部分每周限制，将在 {time} 后完全刷新。",
       "description": "每周额度刷新提示"
@@ -77,7 +178,11 @@
       "pattern": "^You have used some of your 5-hour limit,?\\s*it will fully refresh in\\s*(.+?)\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "time", "index": 1, "transform": "duration" }
+        {
+          "name": "time",
+          "index": 1,
+          "transform": "duration"
+        }
       ],
       "template": "您已使用了部分 5 小时限制，将在 {time} 后完全刷新。",
       "description": "5 小时额度刷新提示"
@@ -88,7 +193,11 @@
       "pattern": "^Error ID:\\s*(.*)$",
       "flags": "i",
       "captures": [
-        { "name": "id", "index": 1, "transform": "colon_suffix" }
+        {
+          "name": "id",
+          "index": 1,
+          "transform": "colon_suffix"
+        }
       ],
       "template": "错误 ID:{id}",
       "description": "错误追踪 ID"
@@ -99,7 +208,11 @@
       "pattern": "^Last prompt:\\s*(.*)$",
       "flags": "i",
       "captures": [
-        { "name": "content", "index": 1, "transform": "colon_suffix" }
+        {
+          "name": "content",
+          "index": 1,
+          "transform": "colon_suffix"
+        }
       ],
       "template": "最近提示词:{content}",
       "description": "历史提示词记录"
@@ -110,7 +223,11 @@
       "pattern": "^Last message:\\s*(.*)$",
       "flags": "i",
       "captures": [
-        { "name": "content", "index": 1, "transform": "colon_suffix" }
+        {
+          "name": "content",
+          "index": 1,
+          "transform": "colon_suffix"
+        }
       ],
       "template": "最后一条消息:{content}",
       "description": "会话末尾消息摘要"
@@ -121,7 +238,11 @@
       "pattern": "^Project worktree:\\s*(.*)$",
       "flags": "i",
       "captures": [
-        { "name": "content", "index": 1, "transform": "colon_suffix" }
+        {
+          "name": "content",
+          "index": 1,
+          "transform": "colon_suffix"
+        }
       ],
       "template": "项目工作区树:{content}",
       "description": "项目工作区树路径"
@@ -132,7 +253,11 @@
       "pattern": "^Project:\\s*(.*)$",
       "flags": "i",
       "captures": [
-        { "name": "content", "index": 1, "transform": "colon_suffix" }
+        {
+          "name": "content",
+          "index": 1,
+          "transform": "colon_suffix"
+        }
       ],
       "template": "项目:{content}",
       "description": "项目前缀标注"
@@ -143,7 +268,11 @@
       "pattern": "^Worktree:\\s*(.*)$",
       "flags": "i",
       "captures": [
-        { "name": "content", "index": 1, "transform": "colon_suffix" }
+        {
+          "name": "content",
+          "index": 1,
+          "transform": "colon_suffix"
+        }
       ],
       "template": "工作区树:{content}",
       "description": "工作区树前缀标注"
@@ -154,7 +283,11 @@
       "pattern": "^Show\\s+(\\d+)\\s+breakdowns?$",
       "flags": "i",
       "captures": [
-        { "name": "count", "index": 1, "transform": "preserve" }
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "显示 {count} 项明细",
       "description": "明细项折叠展开"
@@ -165,7 +298,11 @@
       "pattern": "^(\\d+(?:\\.\\d+)?%)\\s+of the customization budget is available\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "percent", "index": 1, "transform": "preserve" }
+        {
+          "name": "percent",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "个性化预算剩余 {percent}。",
       "description": "自定义预算百分比"
@@ -176,7 +313,11 @@
       "pattern": "^Available AI Credits:\\s*(\\d+)$",
       "flags": "i",
       "captures": [
-        { "name": "count", "index": 1, "transform": "preserve" }
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "可用 AI 额度: {count}",
       "description": "AI 点数额度"
@@ -187,7 +328,11 @@
       "pattern": "^Version\\s+([\\d\\.]+)$",
       "flags": "i",
       "captures": [
-        { "name": "version", "index": 1, "transform": "preserve" }
+        {
+          "name": "version",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "版本 {version}",
       "description": "版本号格式化"
@@ -198,8 +343,16 @@
       "pattern": "^(\\d+)(s|m|h|d|w|mo|yr)$",
       "flags": "i",
       "captures": [
-        { "name": "num", "index": 1, "transform": "preserve" },
-        { "name": "unit", "index": 2, "transform": "relative_time_unit" }
+        {
+          "name": "num",
+          "index": 1,
+          "transform": "preserve"
+        },
+        {
+          "name": "unit",
+          "index": 2,
+          "transform": "relative_time_unit"
+        }
       ],
       "template": "{num}{unit}",
       "description": "简短相对时间"
@@ -210,7 +363,11 @@
       "pattern": "^Learn more about\\s+(.+)$",
       "flags": "i",
       "captures": [
-        { "name": "preset", "index": 1, "transform": "dictionary_or_preset" }
+        {
+          "name": "preset",
+          "index": 1,
+          "transform": "dictionary_or_preset"
+        }
       ],
       "template": "了解更多关于 {preset} 的信息",
       "description": "了解更多引导链接"
@@ -221,7 +378,11 @@
       "pattern": "^Also includes\\s+(.+?)\\s+when working in this project\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "item", "index": 1, "transform": "dictionary" }
+        {
+          "name": "item",
+          "index": 1,
+          "transform": "dictionary"
+        }
       ],
       "template": "在此项目中工作时，同时包含 {item}。",
       "description": "项目包含依赖特性说明"
@@ -232,7 +393,11 @@
       "pattern": "^(Error:?\\s*)?Our servers are experiencing high traffic right now,?\\s*please try again in a minute\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "err", "index": 1, "transform": "error_prefix" }
+        {
+          "name": "err",
+          "index": 1,
+          "transform": "error_prefix"
+        }
       ],
       "template": "{err}我们的服务器当前流量过高，请稍后一分钟后再试。",
       "description": "服务器高负载错误提示"
@@ -279,8 +444,16 @@
       "pattern": "^Are you sure you want to delete the\\s+(project|workspace|conversation|agent)\\s+(.+?)\\??$",
       "flags": "i",
       "captures": [
-        { "name": "type", "index": 1, "transform": "dictionary" },
-        { "name": "name", "index": 2, "transform": "preserve" }
+        {
+          "name": "type",
+          "index": 1,
+          "transform": "dictionary"
+        },
+        {
+          "name": "name",
+          "index": 2,
+          "transform": "preserve"
+        }
       ],
       "template": "您确定要删除{type} {name} 吗？",
       "description": "删除项目/工作区/会话/智能体确认提示"
@@ -291,8 +464,16 @@
       "pattern": "^Are you sure you want to delete\\s+(project|workspace|conversation|agent)\\s+(.+?)\\??$",
       "flags": "i",
       "captures": [
-        { "name": "type", "index": 1, "transform": "dictionary" },
-        { "name": "name", "index": 2, "transform": "preserve" }
+        {
+          "name": "type",
+          "index": 1,
+          "transform": "dictionary"
+        },
+        {
+          "name": "name",
+          "index": 2,
+          "transform": "preserve"
+        }
       ],
       "template": "您确定要删除{type} {name} 吗？",
       "description": "删除项目/工作区/会话/智能体确认提示（无 the）"
@@ -303,7 +484,11 @@
       "pattern": "^This will permanently delete\\s+(\\d+)\\s+active\\s+conversations?\\s+within it\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "count", "index": 1, "transform": "preserve" }
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "这将永久删除其中的 {count} 个活跃会话。",
       "description": "删除项目内包含的活跃会话数提示"
@@ -314,7 +499,11 @@
       "pattern": "^This will permanently delete\\s+(\\d+)\\s+conversations?\\s+within it\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "count", "index": 1, "transform": "preserve" }
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "这将永久删除其中的 {count} 个会话。",
       "description": "删除项目内包含的会话数提示"
@@ -325,7 +514,11 @@
       "pattern": "^This will permanently delete\\s+(\\d+)\\s+active\\s+conversations?\\.?$",
       "flags": "i",
       "captures": [
-        { "name": "count", "index": 1, "transform": "preserve" }
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "这将永久删除 {count} 个活跃会话。",
       "description": "删除活跃会话数提示"
@@ -336,7 +529,11 @@
       "pattern": "^(\\d+)\\s+active\\s+conversations?$",
       "flags": "i",
       "captures": [
-        { "name": "count", "index": 1, "transform": "preserve" }
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
       ],
       "template": "{count} 个活跃会话",
       "description": "活跃会话计数标签"
