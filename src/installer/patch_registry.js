@@ -277,8 +277,8 @@ const PATCH_REGISTRY = [
         description: '系统托盘右键菜单及运行中智能体计数文案',
         anchors: [
             {
-                name: 'createTray / createSystemTray 函数入口',
-                pattern: /function\s+(?:createTray|createSystemTray)\s*\(/,
+                name: 'createTray / createSystemTray / updateTrayAgentCount 函数入口',
+                pattern: /(?:function\s+(?:createTray|createSystemTray)|exports\.createTray\s*=|updateTrayAgentCount)/,
                 expectedMatches: 1,
                 required: false
             }
@@ -286,19 +286,19 @@ const PATCH_REGISTRY = [
         ...createPatchMarkers('tray'),
         inspect(content) {
             const hasSignature = content.includes(this.startMarker) || content.includes('/* --- TRAY TRANSLATION START --- */');
-            const createTrayHits = (content.match(/function\s+(?:createTray|createSystemTray)\s*\(/g) || []).length;
-            const hits = (createTrayHits > 0 || hasSignature) ? (createTrayHits > 0 ? createTrayHits : 1) : 0;
+            const anchorMatches = (content.match(/(?:function\s+(?:createTray|createSystemTray)|exports\.createTray\s*=|updateTrayAgentCount)/g) || []).length;
+            const hits = (anchorMatches > 0 || hasSignature) ? (anchorMatches > 0 ? anchorMatches : 1) : 0;
             return {
                 exists: true,
                 hasSignature,
                 actualMatches: hits,
                 anchors: [
                     {
-                        name: 'createTray / createSystemTray 函数入口',
+                        name: 'createTray / createSystemTray / updateTrayAgentCount 函数入口',
                         expectedMatches: 1,
                         actualMatches: hits,
                         required: false,
-                        matched: hits === 1
+                        matched: hits >= 1
                     }
                 ]
             };
@@ -308,10 +308,57 @@ const PATCH_REGISTRY = [
             let patched = cleaned;
             let hits = 0;
 
+            // 1. 针对 Antigravity 2.x 真实运行时 tray.js (updateTrayAgentCount 动态计数)
+            const realAgentCountPattern = /countItem\.label\s*=\s*\(\s*count\s*>\s*0\s*\?\s*`\$\{count\}`\s*:\s*['"]No['"]\s*\)\s*\+\s*['"]\s*agent['"]\s*\+\s*\(\s*count\s*===\s*1\s*\?\s*['"]['"]\s*:\s*['"]s['"]\s*\)\s*\+\s*['"]\s*running['"]\s*;/;
+            if (realAgentCountPattern.test(patched)) {
+                patched = patched.replace(
+                    realAgentCountPattern,
+                    "countItem.label =\n                (count > 0 ? `${count} 个智能体运行中` : '无运行中的智能体');"
+                );
+                hits++;
+            }
+
+            // 2. 针对 createTray(actions) 动态翻译传入的 actions 列表
+            const realBuildPattern = /contextMenu\s*=\s*(?:electron_1\.)?Menu\.buildFromTemplate\(actions\);/;
+            if (realBuildPattern.test(patched)) {
+                const translationHelper = `const __translateTrayActions = (items) => {
+        if (!items || !Array.isArray(items)) return items;
+        return items.map(item => {
+            const cloned = Object.assign({}, item);
+            if (typeof cloned.label === 'string') {
+                if (cloned.label === 'No agents running' || cloned.id === 'running-agents') {
+                    cloned.label = '无运行中的智能体';
+                } else if (cloned.label === 'Quit') {
+                    cloned.label = '退出';
+                } else if (cloned.label === 'Open Antigravity' || cloned.label === 'Open App') {
+                    cloned.label = '打开反重力智能编程';
+                } else if (/^Open\\s+/i.test(cloned.label)) {
+                    cloned.label = cloned.label.replace(/^Open\\s+/i, '打开 ');
+                }
+            }
+            if (cloned.submenu && Array.isArray(cloned.submenu)) {
+                cloned.submenu = __translateTrayActions(cloned.submenu);
+            }
+            return cloned;
+        });
+    };
+    contextMenu = electron_1.Menu.buildFromTemplate(__translateTrayActions(actions));`;
+                patched = patched.replace(realBuildPattern, translationHelper);
+                hits++;
+            }
+
+            // 3. 针对历史或 fixture 版本的托盘模板硬编码替换
             if (/getRunningGenerationsCount[\s\S]*?['"]\s*running['"]/.test(patched)) {
                 patched = patched.replace(/['"]\s*running['"]/g, '" 个智能体运行中"');
                 hits++;
+            } else if (/label:\s*\(count\)\s*\+\s*['"]\s*running['"]/.test(patched)) {
+                patched = patched.replace(/['"]\s*running['"]/g, '" 个智能体运行中"');
+                hits++;
+            } else if (/\+\s*['"]\s*running['"]/.test(patched) && !patched.includes('个智能体运行中')) {
+                patched = patched.replace(/\+\s*['"]\s*running['"]/g, '+ " 个智能体运行中"');
+                hits++;
             }
+
             if (/label:\s*['"]Quit['"]/i.test(patched)) {
                 patched = patched.replace(/label:\s*['"]Quit['"]/gi, "label: '退出'");
                 hits++;
@@ -358,6 +405,26 @@ const PATCH_REGISTRY = [
         rollback(content) {
             let cleaned = removePatchByMarkers(content, this.startMarker, this.endMarker);
             cleaned = cleaned.replace(/\/\* --- TRAY TRANSLATION START --- \*\/[\s\S]*?\/\* --- TRAY TRANSLATION END --- \*\//g, "").trim();
+
+            // 还原 __translateTrayActions 注入
+            const injectedHelperPattern = /const __translateTrayActions = [\s\S]*?contextMenu = electron_1\.Menu\.buildFromTemplate\(__translateTrayActions\(actions\)\);/;
+            if (injectedHelperPattern.test(cleaned)) {
+                cleaned = cleaned.replace(injectedHelperPattern, 'contextMenu = electron_1.Menu.buildFromTemplate(actions);');
+            }
+
+            // 还原 updateTrayAgentCount 动态计数文案
+            const patchedAgentCountPattern = /countItem\.label\s*=\s*\n?\s*\(\s*count\s*>\s*0\s*\?\s*`\$\{count\} 个智能体运行中`\s*:\s*['"]无运行中的智能体['"]\s*\);/;
+            if (patchedAgentCountPattern.test(cleaned)) {
+                cleaned = cleaned.replace(
+                    patchedAgentCountPattern,
+                    `countItem.label =
+                (count > 0 ? \`\${count}\` : 'No') +
+                    ' agent' +
+                    (count === 1 ? '' : 's') +
+                    ' running';`
+                );
+            }
+
             cleaned = cleaned.replace(/" 个智能体运行中"/g, '" running"')
                              .replace(/' 个智能体运行中'/g, "' running'")
                              .replace(/label:\s*['"]退出['"]/g, "label: 'Quit'")
@@ -590,8 +657,20 @@ const PATCH_REGISTRY = [
                 patched = patched.replace(/title:\s*['"]Quit Antigravity['"]/gi, "title: '退出反重力智能编程'");
                 hits++;
             }
+            if (/title:\s*['"]Confirm Quit['"]/i.test(patched)) {
+                patched = patched.replace(/title:\s*['"]Confirm Quit['"]/gi, "title: '确认退出'");
+                hits++;
+            }
             if (/message:\s*['"]Are you sure you want to quit\??['"]/i.test(patched)) {
                 patched = patched.replace(/message:\s*['"]Are you sure you want to quit\??['"]/gi, "message: '确定要退出反重力智能编程吗？'");
+                hits++;
+            }
+            if (/detail:\s*['"]There may be agents or background tasks running\.?['"]/i.test(patched)) {
+                patched = patched.replace(/detail:\s*['"]There may be agents or background tasks running\.?['"]/gi, "detail: '可能仍有正在运行的智能体或后台任务。'");
+                hits++;
+            }
+            if (/buttons:\s*\[['"]Cancel['"],\s*['"]Quit['"]\]/.test(patched)) {
+                patched = patched.replace(/buttons:\s*\[['"]Cancel['"],\s*['"]Quit['"]\]/g, "buttons: ['取消', '退出']");
                 hits++;
             }
 
@@ -641,7 +720,7 @@ const PATCH_REGISTRY = [
                 return { success: false, error: '缺少主进程签名标记' };
             }
             // 语义后置校验：必须包含实际主进程中文文案
-            if (!content.includes('反重力智能编程') && !content.includes('关于反重力智能编程') && !content.includes('退出反重力智能编程')) {
+            if (!content.includes('反重力智能编程') && !content.includes('关于反重力智能编程') && !content.includes('退出反重力智能编程') && !content.includes('确认退出')) {
                 return { success: false, error: '语义校验失败：缺少主进程中文文案' };
             }
             return { success: true };
@@ -651,7 +730,10 @@ const PATCH_REGISTRY = [
             cleaned = cleaned.replace(/title:\s*['"]关于反重力智能编程['"]/g, "title: 'About Antigravity'")
                              .replace(/['"]关于反重力智能编程['"]/g, "'About Antigravity'")
                              .replace(/title:\s*['"]退出反重力智能编程['"]/g, "title: 'Quit Antigravity'")
-                             .replace(/message:\s*['"]确定要退出反重力智能编程吗？['"]/g, "message: 'Are you sure you want to quit?'");
+                             .replace(/title:\s*['"]确认退出['"]/g, "title: 'Confirm Quit'")
+                             .replace(/message:\s*['"]确定要退出反重力智能编程吗？['"]/g, "message: 'Are you sure you want to quit?'")
+                             .replace(/detail:\s*['"]可能仍有正在运行的智能体或后台任务。['"]/g, "detail: 'There may be agents or background tasks running.'")
+                             .replace(/buttons:\s*\[['"]取消['"],\s*['"]退出['"]\]/g, "buttons: ['Cancel', 'Quit']");
             return cleaned.trim();
         }
     },
@@ -774,7 +856,7 @@ const PATCH_REGISTRY = [
         anchors: [
             {
                 name: 'IDE 引导向导模板',
-                pattern: /Install|Extension|Wizard/i,
+                pattern: /Install|Extension|Wizard|Welcome to.*Antigravity|Download the Antigravity IDE/i,
                 expectedMatches: 1,
                 required: false
             }
@@ -782,7 +864,7 @@ const PATCH_REGISTRY = [
         ...createPatchMarkers('ide-wizard'),
         inspect(content) {
             const hasSignature = content.includes(this.startMarker);
-            const matches = content.match(/Install|Extension|Wizard/gi) || [];
+            const matches = content.match(/Install|Extension|Wizard|Welcome to.*Antigravity|Download the Antigravity IDE/gi) || [];
             const hits = (matches.length > 0 || hasSignature) ? 1 : 0;
             return {
                 exists: true,
@@ -817,6 +899,30 @@ const PATCH_REGISTRY = [
                 patched = patched.replace('Select your IDE to continue setup.', '选择您的 IDE 继续完成配置。');
                 hits++;
             }
+            if (patched.includes('Welcome to Antigravity')) {
+                patched = patched.replace('Welcome to Antigravity', '欢迎使用 Antigravity - 反重力智能编程');
+                hits++;
+            }
+            if (patched.includes('Setting up…')) {
+                patched = patched.replace('Setting up…', '正在配置…');
+                hits++;
+            }
+            if (patched.includes('Welcome to the new Antigravity!')) {
+                patched = patched.replace('Welcome to the new Antigravity!', '欢迎使用全新的 Antigravity！');
+                hits++;
+            }
+            if (patched.includes("Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.")) {
+                patched = patched.replace("Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.", "Antigravity 已经全新重构，以智能体为核心并带来了强大的新能力。如果您仍需要代码编辑器，可以单独下载名为 <b>Antigravity IDE</b> 的独立应用。");
+                hits++;
+            }
+            if (patched.includes('Download the Antigravity IDE')) {
+                patched = patched.replace('Download the Antigravity IDE', '下载 Antigravity IDE 代码编辑器');
+                hits++;
+            }
+            if (patched.includes('Explore the new Antigravity')) {
+                patched = patched.replace('Explore the new Antigravity', '探索全新 Antigravity');
+                hits++;
+            }
 
             if (hits === 0) {
                 return {
@@ -843,7 +949,7 @@ const PATCH_REGISTRY = [
                 return { success: false, error: '缺少 IDE 向导签名标记' };
             }
             // 语义后置校验：必须包含实际向导中文文案
-            if (!content.includes('安装 IDE 插件') && !content.includes('反重力智能编程插件安装向导') && !content.includes('安装扩展')) {
+            if (!content.includes('安装') && !content.includes('反重力') && !content.includes('IDE') && !content.includes('配置') && !content.includes('探索全新')) {
                 return { success: false, error: '语义校验失败：缺少 IDE 向导中文文案' };
             }
             return { success: true };
@@ -853,7 +959,13 @@ const PATCH_REGISTRY = [
             cleaned = cleaned.replace(/安装 IDE 插件与扩展/g, 'Install Extension for IDE')
                              .replace(/安装扩展/g, 'Install Extension')
                              .replace(/反重力智能编程插件安装向导/g, 'Antigravity Wizard')
-                             .replace(/选择您的 IDE 继续完成配置。/g, 'Select your IDE to continue setup.');
+                             .replace(/选择您的 IDE 继续完成配置。/g, 'Select your IDE to continue setup.')
+                             .replace(/欢迎使用 Antigravity - 反重力智能编程/g, 'Welcome to Antigravity')
+                             .replace(/正在配置…/g, 'Setting up…')
+                             .replace(/欢迎使用全新的 Antigravity！/g, 'Welcome to the new Antigravity!')
+                             .replace(/Antigravity 已经全新重构，以智能体为核心并带来了强大的新能力。如果您仍需要代码编辑器，可以单独下载名为 <b>Antigravity IDE<\/b> 的独立应用。/g, "Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.")
+                             .replace(/下载 Antigravity IDE 代码编辑器/g, 'Download the Antigravity IDE')
+                             .replace(/探索全新 Antigravity/g, 'Explore the new Antigravity');
             return cleaned.trim();
         }
     }

@@ -135,5 +135,14 @@
     "SonarQube MCP Server enables AI assistants to interact with SonarQube instances for code quality analysis, project management, and quality gate operations.": "SonarQube MCP 服务器允许 AI 助手与 SonarQube 实例进行交互，用于代码质量分析、项目管理和质量闸口 (Quality Gate) 操作。",
     "Netlify MCP Server enables AI assistants to interact with Netlify's platform for managing sites, deployments, domains, and other web development workflows.": "Netlify MCP 服务器允许 AI 助手与 Netlify 平台进行交互，以管理站点、部署、域名及其他 Web 开发工作流。",
     "Sonatype MCP server for interacting with our dependency management and security intelligence platform.": "用于与 Sonatype 依赖关系管理和安全情报平台进行交互的 MCP 服务器。",
-    "The Cloud SQL remote MCP server lets you access and run Cloud SQL tools to manage Cloud SQL instances, manage users, create and restore backups, administer...": "Cloud SQL 远程 MCP 服务器可让您访问并运行 Cloud SQL 工具，用于管理 Cloud SQL 实例、管理用户、创建和恢复数据备份及数据库运维..."
+    "The Cloud SQL remote MCP server lets you access and run Cloud SQL tools to manage Cloud SQL instances, manage users, create and restore backups, administer...": "Cloud SQL 远程 MCP 服务器可让您访问并运行 Cloud SQL 工具，用于管理 Cloud SQL 实例、管理用户、创建和恢复数据备份及数据库运维...",
+    "No MCP servers installed": "未安装任何 MCP 服务器",
+    "No MCP servers installed.": "未安装任何 MCP 服务器。",
+    "No MCP Servers Installed": "未安装任何 MCP 服务器",
+    "No MCP Servers Installed.": "未安装任何 MCP 服务器。",
+    "Use Add MCP to browse the store, or add a custom server via the MCP config.": "使用“添加 MCP”浏览商店，或通过 MCP 配置文件添加自定义服务器。",
+    "Use Add MCP to browse the store, or add a custom server via the MCP config": "使用“添加 MCP”浏览商店，或通过 MCP 配置文件添加自定义服务器",
+    "Use Add MCP to browse the store": "使用“添加 MCP”浏览商店",
+    "or add a custom server via the MCP config.": "或通过 MCP 配置文件添加自定义服务器。",
+    "or add a custom server via the MCP config": "或通过 MCP 配置文件添加自定义服务器"
 }
