@@ -68,6 +68,66 @@
       "description": "永久删除项目提示"
     },
     {
+      "id": "invoked_subagent",
+      "type": "template",
+      "pattern": "^Invoked\\s+(.+?)\\s+subagents?\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "name",
+          "index": 1,
+          "transform": "dictionary"
+        }
+      ],
+      "template": "已调用 {name} 子智能体",
+      "description": "已调用子智能体提示"
+    },
+    {
+      "id": "exploring_folders",
+      "type": "template",
+      "pattern": "^Exploring\\s+(\\d+)\\s+folders?\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "正在探索 {count} 个文件夹",
+      "description": "智能体探索文件夹数量"
+    },
+    {
+      "id": "analyzed_folder_or_file",
+      "type": "template",
+      "pattern": "^Analyzed\\s+(.+?)\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "path",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "已分析 {path}",
+      "description": "已分析路径提示"
+    },
+    {
+      "id": "analyzing_folder_or_file",
+      "type": "template",
+      "pattern": "^Analyzing\\s+(.+?)\\.?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "path",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "正在分析 {path}",
+      "description": "正在分析路径提示"
+    },
+    {
       "id": "scheduled_task_runs",
       "type": "template",
       "pattern": "^(?:(All|全部)\\s*)?(scheduled?\\s+)?tasks?\\s+runs?\\s*(?:as|on|with)\\s+(.+?)([\\.\\?!]?)$",

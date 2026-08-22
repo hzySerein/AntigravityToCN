@@ -367,5 +367,27 @@ test('project settings danger zone: translates permanently delete with project n
     assert.equal(p2.textContent, '永久删除 MyAwesomeProject 及其所有会话记录。');
 });
 
+test('remote control card and subagent progress: translates title, description, and dynamic exploration', () => {
+    const titleEl = new FakeElement('h3', [new FakeText('Try Remote Control')]);
+    const descEl = new FakeElement('p', [
+        new FakeText('Kick off work on your computer and continue working with your agents from your phone or another device. Turn on Remote Control in app settings.')
+    ]);
+    const dismissBtn = new FakeElement('button', [new FakeText('Dismiss')]);
+    const subagentEl = new FakeElement('span', [new FakeText('Invoked research subagent')]);
+    const exploreEl = new FakeElement('span', [new FakeText('Exploring 2 folders')]);
+    const analyzedEl = new FakeElement('span', [new FakeText('Analyzed apps/frontend/hooks')]);
+
+    const body = new FakeElement('body', [titleEl, descEl, dismissBtn, subagentEl, exploreEl, analyzedEl]);
+    runRuntime(body);
+
+    assert.equal(titleEl.textContent, '体验远程控制');
+    assert.equal(descEl.textContent, '在电脑上开启工作，并随时通过手机或其他设备与智能体协同工作。请在应用设置中开启远程控制。');
+    assert.equal(dismissBtn.textContent, '忽略');
+    assert.equal(subagentEl.textContent, '已调用研究子智能体');
+    assert.equal(exploreEl.textContent, '正在探索 2 个文件夹');
+    assert.equal(analyzedEl.textContent, '已分析 apps/frontend/hooks');
+});
+
+
 
 
