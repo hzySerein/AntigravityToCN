@@ -388,6 +388,28 @@ test('remote control card and subagent progress: translates title, description, 
     assert.equal(analyzedEl.textContent, '已分析 apps/frontend/hooks');
 });
 
+test('security presets: renders pure Chinese options and learn more links without English in parentheses', () => {
+    const optDefault = new FakeElement('div', [new FakeText('Default')]);
+    const optFull = new FakeElement('div', [new FakeText('Full Machine')]);
+    const optTurbo = new FakeElement('div', [new FakeText('Turbo Mode')]);
+    const optCustom = new FakeElement('div', [new FakeText('Custom')]);
+    const linkTurbo = new FakeElement('div', [new FakeElement('a', [new FakeText('Learn more about Turbo Mode')])]);
+    const linkDefault = new FakeElement('div', [new FakeElement('a', [new FakeText('Learn more about Default')])]);
+    const linkUnrestricted = new FakeElement('div', [new FakeElement('a', [new FakeText('Learn more about Unrestricted')])]);
+
+    const body = new FakeElement('body', [optDefault, optFull, optTurbo, optCustom, linkTurbo, linkDefault, linkUnrestricted]);
+    runRuntime(body);
+
+    assert.equal(optDefault.textContent, '默认');
+    assert.equal(optFull.textContent, '全机访问');
+    assert.equal(optTurbo.textContent, '极速模式');
+    assert.equal(optCustom.textContent, '自定义');
+    assert.equal(linkTurbo.textContent, '了解关于极速模式的更多信息');
+    assert.equal(linkDefault.textContent, '了解关于默认模式的更多信息');
+    assert.equal(linkUnrestricted.textContent, '了解关于极速模式的更多信息');
+});
+
+
 
 
 

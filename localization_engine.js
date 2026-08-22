@@ -209,11 +209,11 @@ function generateJs(brandMode = BRAND_TITLE_MODE, options = {}) {
                 return map.get(val) || lowerMap.get(val.toLowerCase()) || val;
             case 'dictionary_or_preset': {
                 const pLower = val.toLowerCase();
-                if (pLower.includes('inherit general') || pLower.includes('inherit')) return '继承常规 (Inherit General)';
-                if (pLower === 'default') return '默认 (Default)';
-                if (pLower === 'full machine') return '全机访问 (Full Machine)';
-                if (pLower === 'turbo mode' || pLower === 'unrestricted') return '无限制模式 (Unrestricted)';
-                if (pLower === 'custom') return '自定义 (Custom)';
+                if (pLower.includes('inherit general') || pLower.includes('inherit')) return '继承常规';
+                if (pLower === 'default') return '默认';
+                if (pLower === 'full machine') return '全机访问';
+                if (pLower === 'turbo mode' || pLower === 'unrestricted') return '极速模式';
+                if (pLower === 'custom') return '自定义';
                 return map.get(val) || lowerMap.get(pLower) || val;
             }
             case 'preserve':
