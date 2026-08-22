@@ -409,6 +409,120 @@ test('security presets: renders pure Chinese options and learn more links withou
     assert.equal(linkUnrestricted.textContent, '了解关于极速模式的更多信息');
 });
 
+test('remote control settings row: translates toggle title and subtext', () => {
+    const titleEl = new FakeElement('div', [new FakeText('Enable Remote Control')]);
+    const subEl = new FakeElement('div', [new FakeText('Work with local agents from another device.')]);
+
+    const body = new FakeElement('body', [titleEl, subEl]);
+    runRuntime(body);
+
+    assert.equal(titleEl.textContent, '启用远程控制');
+    assert.equal(subEl.textContent, '通过其他设备与本地智能体协同工作。');
+});
+
+test('remote control expanded card: translates device name label, QR prompt, and copy link', () => {
+    const labelEl = new FakeElement('label', [new FakeText('Device Name')]);
+    const scanPrompt = new FakeElement('p', [
+        new FakeText('Scan the code to open this device in Remote Control, or '),
+        new FakeElement('a', [new FakeText('copy link')]),
+        new FakeText('.')
+    ]);
+
+    const body = new FakeElement('body', [labelEl, scanPrompt]);
+    runRuntime(body);
+
+    assert.equal(labelEl.textContent, '设备名称');
+    assert.equal(scanPrompt.textContent, '扫描二维码以在远程控制中打开此设备，或复制链接。');
+});
+
+test('set project name dialog: translates title, label, placeholder, and create button', () => {
+    const titleEl = new FakeElement('h3', [new FakeText('Set Project Name')]);
+    const labelEl = new FakeElement('label', [new FakeText('Project Name')]);
+    const inputEl = new FakeElement('input', []);
+    inputEl.setAttribute('placeholder', 'Enter project name...');
+    const backBtn = new FakeElement('button', [new FakeText('Back')]);
+    const createBtn = new FakeElement('button', [new FakeText('Create')]);
+
+    const modal = new FakeElement('div', [titleEl, labelEl, inputEl, backBtn, createBtn]);
+    const body = new FakeElement('body', [modal]);
+    runRuntime(body);
+
+    assert.equal(titleEl.textContent, '设置项目名称');
+    assert.equal(labelEl.textContent, '项目名称');
+    assert.equal(inputEl.getAttribute('placeholder'), '输入项目名称...');
+    assert.equal(backBtn.textContent, '返回');
+    assert.equal(createBtn.textContent, '创建');
+});
+
+test('command palette: translates collapse/expand folders and dynamic show more items', () => {
+    const item1 = new FakeElement('div', [new FakeText('Collapse All Folders')]);
+    const item2 = new FakeElement('div', [new FakeText('Expand All Folders')]);
+    const item3 = new FakeElement('div', [new FakeText('Show 25 more...')]);
+    const item4 = new FakeElement('div', [new FakeText('Show 50 more')]);
+
+    const body = new FakeElement('body', [item1, item2, item3, item4]);
+    runRuntime(body);
+
+    assert.equal(item1.textContent, '折叠所有文件夹');
+    assert.equal(item2.textContent, '展开所有文件夹');
+    assert.equal(item3.textContent, '显示另外 25 项...');
+    assert.equal(item4.textContent, '显示另外 50 项...');
+});
+
+test('command palette shortcuts: translates next/previous aux pane tab, diagnostics, terminal tab, find in conversation', () => {
+    const cmd1 = new FakeElement('div', [new FakeText('Next Aux Pane Tab')]);
+    const cmd2 = new FakeElement('div', [new FakeText('Previous Aux Pane Tab')]);
+    const cmd3 = new FakeElement('div', [new FakeText('Download Diagnostics')]);
+    const cmd4 = new FakeElement('div', [new FakeText('New Terminal Tab')]);
+    const cmd5 = new FakeElement('div', [new FakeText('Find in conversation')]);
+
+    const body = new FakeElement('body', [cmd1, cmd2, cmd3, cmd4, cmd5]);
+    runRuntime(body);
+
+    assert.equal(cmd1.textContent, '下一个辅助面板标签页');
+    assert.equal(cmd2.textContent, '上一个辅助面板标签页');
+    assert.equal(cmd3.textContent, '下载诊断信息');
+    assert.equal(cmd4.textContent, '新建终端标签页');
+    assert.equal(cmd5.textContent, '在会话中查找');
+});
+
+test('create project dialog: translates existing folder collision notice across nodes', () => {
+    const notice1 = new FakeElement('div', [
+        new FakeText('ⓘ A '),
+        new FakeElement('a', [new FakeText('project')]),
+        new FakeText(' with the same folder exists')
+    ]);
+
+    const notice2 = new FakeElement('div', [
+        new FakeText('A workspace with the same folder already exists.')
+    ]);
+
+    const body = new FakeElement('body', [notice1, notice2]);
+    runRuntime(body);
+
+    assert.equal(notice1.textContent, 'ⓘ 已存在使用相同文件夹的项目');
+    assert.equal(notice2.textContent, '已存在使用相同文件夹的工作区。');
+});
+
+test('feedback dialog: translates dynamic send feedback as email checkbox', () => {
+    const cb1 = new FakeElement('div', [new FakeElement('label', [new FakeText('Send feedback as banuelosvenceslao@gmail.com')])]);
+    const cb2 = new FakeElement('div', [new FakeElement('label', [new FakeText('Submit feedback as user@example.com.')])]);
+    const cb3 = new FakeElement('div', [new FakeElement('label', [new FakeText('Send feedback anonymously')])]);
+
+    const body = new FakeElement('body', [cb1, cb2, cb3]);
+    runRuntime(body);
+
+    assert.equal(cb1.textContent, '以 banuelosvenceslao@gmail.com 身份发送反馈');
+    assert.equal(cb2.textContent, '以 user@example.com 身份发送反馈。');
+    assert.equal(cb3.textContent, '匿名发送反馈');
+});
+
+
+
+
+
+
+
 
 
 

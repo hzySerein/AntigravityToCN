@@ -201,6 +201,13 @@ function generateJs(brandMode = BRAND_TITLE_MODE, options = {}) {
                 return val ? (' ' + val) : '';
             case 'error_prefix':
                 return val ? '错误: ' : '';
+            case 'icon_prefix':
+                return val ? (val.trim() + ' ') : '';
+            case 'punctuation_cjk':
+                if (val === '.') return '。';
+                if (val === '?') return '？';
+                if (val === '!') return '！';
+                return val || '';
             case 'scheduled_all_prefix':
                 return val ? '所有' : '';
             case 'scheduled_task_prefix':

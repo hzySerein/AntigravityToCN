@@ -128,6 +128,91 @@
       "description": "正在分析路径提示"
     },
     {
+      "id": "show_count_more",
+      "type": "template",
+      "pattern": "^Show\\s+(\\d+)\\s+more(?:\\.{3}|\\.)?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "显示另外 {count} 项...",
+      "description": "列表展开更多项提示"
+    },
+    {
+      "id": "item_with_same_folder_exists",
+      "type": "template",
+      "pattern": "^(?:([ⓘℹ️⚠️\\*\\-•])\\s*)?A\\s+(project|workspace|项目|工作区)\\s+with the same folder\\s*(?:already\\s+)?exists?([\\.\\?!]?)$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "icon",
+          "index": 1,
+          "transform": "icon_prefix"
+        },
+        {
+          "name": "type",
+          "index": 2,
+          "transform": "dictionary"
+        },
+        {
+          "name": "punct",
+          "index": 3,
+          "transform": "punctuation_cjk"
+        }
+      ],
+      "template": "{icon}已存在使用相同文件夹的{type}{punct}",
+      "description": "存在相同文件夹项目或工作区提示"
+    },
+    {
+      "id": "item_with_same_name_exists",
+      "type": "template",
+      "pattern": "^(?:([ⓘℹ️⚠️\\*\\-•])\\s*)?A\\s+(project|workspace|项目|工作区)\\s+with the same name\\s*(?:already\\s+)?exists?([\\.\\?!]?)$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "icon",
+          "index": 1,
+          "transform": "icon_prefix"
+        },
+        {
+          "name": "type",
+          "index": 2,
+          "transform": "dictionary"
+        },
+        {
+          "name": "punct",
+          "index": 3,
+          "transform": "punctuation_cjk"
+        }
+      ],
+      "template": "{icon}已存在相同名称的{type}{punct}",
+      "description": "存在同名项目或工作区提示"
+    },
+    {
+      "id": "send_feedback_as_user",
+      "type": "template",
+      "pattern": "^(?:Send|Submit)\\s+feedback\\s+as\\s+(.+?)([\\.\\?!]?)$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "user",
+          "index": 1,
+          "transform": "preserve"
+        },
+        {
+          "name": "punct",
+          "index": 2,
+          "transform": "punctuation_cjk"
+        }
+      ],
+      "template": "以 {user} 身份发送反馈{punct}",
+      "description": "以指定用户身份发送反馈提示"
+    },
+    {
       "id": "scheduled_task_runs",
       "type": "template",
       "pattern": "^(?:(All|全部)\\s*)?(scheduled?\\s+)?tasks?\\s+runs?\\s*(?:as|on|with)\\s+(.+?)([\\.\\?!]?)$",
