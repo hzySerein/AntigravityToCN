@@ -266,3 +266,12 @@ test('adding new dynamic template only requires JSON modification with zero code
         try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (e) {}
     }
 });
+
+test('login dialog business account button is localized accurately', () => {
+    const btn = new FakeElement('button', [new FakeText('Use business account')]);
+    const body = new FakeElement('body', [btn]);
+
+    runLocalization(body, 'english');
+
+    assert.equal(btn.textContent, '使用企业账号');
+});

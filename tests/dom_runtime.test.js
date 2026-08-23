@@ -517,13 +517,38 @@ test('feedback dialog: translates dynamic send feedback as email checkbox', () =
     assert.equal(cb3.textContent, '匿名发送反馈');
 });
 
+test('theme dropdown: translates dark and light theme options', () => {
+    // 深色主题列表
+    const tDefaultDark = new FakeElement('div', [new FakeText('Default Dark')]);
+    const tCatppuccin = new FakeElement('div', [new FakeText('Catppuccin')]);
+    const tDracula = new FakeElement('div', [new FakeText('Dracula')]);
+    const tMonokai = new FakeElement('div', [new FakeText('Monokai')]);
+    const tOneDark = new FakeElement('div', [new FakeText('One Dark Pro')]);
+    const tTokyo = new FakeElement('div', [new FakeText('Tokyo Night')]);
+    const tSolarizedDark = new FakeElement('div', [new FakeText('Solarized Dark')]);
+    const tVesper = new FakeElement('div', [new FakeText('Vesper')]);
 
+    // 浅色主题列表
+    const tDefaultLight = new FakeElement('div', [new FakeText('Default Light')]);
+    const tOneLight = new FakeElement('div', [new FakeText('One Light')]);
+    const tSolarizedLight = new FakeElement('div', [new FakeText('Solarized Light')]);
 
+    const body = new FakeElement('body', [
+        tDefaultDark, tCatppuccin, tDracula, tMonokai, tOneDark, tTokyo, tSolarizedDark, tVesper,
+        tDefaultLight, tOneLight, tSolarizedLight
+    ]);
+    runRuntime(body);
 
+    assert.equal(tDefaultDark.textContent, '默认深色');
+    assert.equal(tCatppuccin.textContent, 'Catppuccin 猫咪');
+    assert.equal(tDracula.textContent, 'Dracula 德古拉');
+    assert.equal(tMonokai.textContent, 'Monokai 经典');
+    assert.equal(tOneDark.textContent, 'One Dark Pro 深色');
+    assert.equal(tTokyo.textContent, 'Tokyo Night 东京之夜');
+    assert.equal(tSolarizedDark.textContent, 'Solarized Dark 深色');
+    assert.equal(tVesper.textContent, 'Vesper 暮色');
 
-
-
-
-
-
-
+    assert.equal(tDefaultLight.textContent, '默认浅色');
+    assert.equal(tOneLight.textContent, 'One Light 浅色');
+    assert.equal(tSolarizedLight.textContent, 'Solarized Light 浅色');
+});
