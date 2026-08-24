@@ -552,3 +552,22 @@ test('theme dropdown: translates dark and light theme options', () => {
     assert.equal(tOneLight.textContent, 'One Light 浅色');
     assert.equal(tSolarizedLight.textContent, 'Solarized Light 浅色');
 });
+
+test('personalization breakdown: translates hide and show breakdown buttons and counts', () => {
+    const hideBtn = new FakeElement('button', [new FakeText('Hide breakdown')]);
+    const showBtn = new FakeElement('button', [new FakeText('Show breakdown')]);
+    const hidePlural = new FakeElement('button', [new FakeText('Hide breakdowns')]);
+    const showPlural = new FakeElement('button', [new FakeText('Show breakdowns')]);
+    const hideCount = new FakeElement('button', [new FakeText('Hide 2 breakdowns')]);
+    const showCount = new FakeElement('button', [new FakeText('Show 3 breakdowns')]);
+
+    const body = new FakeElement('body', [hideBtn, showBtn, hidePlural, showPlural, hideCount, showCount]);
+    runRuntime(body);
+
+    assert.equal(hideBtn.textContent, '隐藏明细');
+    assert.equal(showBtn.textContent, '显示明细');
+    assert.equal(hidePlural.textContent, '隐藏明细');
+    assert.equal(showPlural.textContent, '显示明细');
+    assert.equal(hideCount.textContent, '隐藏 2 项明细');
+    assert.equal(showCount.textContent, '显示 3 项明细');
+});

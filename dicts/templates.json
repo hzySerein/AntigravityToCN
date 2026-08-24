@@ -438,6 +438,39 @@
       "description": "明细项折叠展开"
     },
     {
+      "id": "hide_breakdowns",
+      "type": "template",
+      "pattern": "^Hide\\s+(\\d+)\\s+breakdowns?$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "count",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "隐藏 {count} 项明细",
+      "description": "隐藏明细项折叠"
+    },
+    {
+      "id": "hide_breakdown_simple",
+      "type": "template",
+      "pattern": "^Hide\\s+breakdowns?$",
+      "flags": "i",
+      "captures": [],
+      "template": "隐藏明细",
+      "description": "隐藏明细按钮"
+    },
+    {
+      "id": "show_breakdown_simple",
+      "type": "template",
+      "pattern": "^Show\\s+breakdowns?$",
+      "flags": "i",
+      "captures": [],
+      "template": "显示明细",
+      "description": "显示明细按钮"
+    },
+    {
       "id": "customization_budget",
       "type": "template",
       "pattern": "^(\\d+(?:\\.\\d+)?%)\\s+of the customization budget is available\\.?$",
