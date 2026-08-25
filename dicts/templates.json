@@ -766,6 +766,21 @@
       ],
       "template": "此分组包含的模型：{models}",
       "description": "模型分组 tooltip 提示"
+    },
+    {
+      "id": "all_changes_since_branch",
+      "type": "template",
+      "pattern": "^All changes since\\s+(.+)$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "branch",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "自 {branch} 以来的所有更改",
+      "description": "分支对比描述"
     }
   ]
 }
