@@ -751,6 +751,21 @@
       "captures": [],
       "template": "这将永久删除其中包含的所有活跃会话。",
       "description": "删除所有活跃会话提示"
+    },
+    {
+      "id": "models_within_this_group",
+      "type": "template",
+      "pattern": "^Models within this group:\\s*(.+)$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "models",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "此分组包含的模型：{models}",
+      "description": "模型分组 tooltip 提示"
     }
   ]
 }
