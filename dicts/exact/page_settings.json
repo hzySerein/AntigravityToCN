@@ -280,6 +280,8 @@
     "of the customization budget is available.": "的个性化定制预算额度可用。",
     "100.0% of the customization budget is available.": "100.0% 的个性化定制预算额度可用。",
     "No customizations found for this workspace.": "当前工作区未找到个性化定制。",
+    "There are no customizations enabled.": "未启用任何个性化定制。",
+    "There are no customizations enabled": "未启用任何个性化定制",
     "Add MCP +": "添加 MCP +",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "您当前尚未安装任何 MCP 服务器。请在上方添加一个 MCP 服务器。",
     "You currently don't have any MCP Servers installed.": "您当前尚未安装任何 MCP 服务器。",
