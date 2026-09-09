@@ -781,6 +781,36 @@
       ],
       "template": "自 {branch} 以来的所有更改",
       "description": "分支对比描述"
+    },
+    {
+      "id": "select_environment_shortcut",
+      "type": "template",
+      "pattern": "^Select Environment\\s*\\((.+?)\\)$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "shortcut",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "选择环境 ({shortcut})",
+      "description": "环境选择器快捷键提示"
+    },
+    {
+      "id": "app_version",
+      "type": "template",
+      "pattern": "^App\\s+version\\s+([\\d\\.]+)$",
+      "flags": "i",
+      "captures": [
+        {
+          "name": "version",
+          "index": 1,
+          "transform": "preserve"
+        }
+      ],
+      "template": "应用版本 {version}",
+      "description": "应用版本号格式化"
     }
   ]
 }

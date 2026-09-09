@@ -18,13 +18,12 @@ if errorlevel 1 (
 echo 请选择左上角品牌显示方式：
 echo [1] 显示英文 Antigravity [推荐]
 echo [2] 隐藏品牌名
-echo [3] 显示中文品牌名 [反重力智能编程]
 echo.
 set "CHOICE_VAL=1"
-set /p "CHOICE_VAL=请输入选项 [1/2/3] (直接按 Enter 默认为 1): "
+set /p "CHOICE_VAL=请输入选项 [1/2] (直接按 Enter 默认为 1): "
 set "BRAND_ARG=--brand-title english"
 if "%CHOICE_VAL%"=="2" set "BRAND_ARG=--brand-title hidden"
-if "%CHOICE_VAL%"=="3" set "BRAND_ARG=--brand-title translated"
+
 
 echo.
 echo [1/2] 正在注入汉化代码...

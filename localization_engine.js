@@ -375,6 +375,7 @@ function generateJs(brandMode = BRAND_TITLE_MODE, options = {}) {
         let matchedTrans = null;
         if (map.has(normFullText)) matchedTrans = map.get(normFullText);
         else if (lowerMap.has(normFullText.toLowerCase())) matchedTrans = lowerMap.get(normFullText.toLowerCase());
+        else matchedTrans = translateWithShortcut(normFullText);
 
         // 3. 多节点拼接后匹配声明式动态模板
         if (matchedTrans === null || matchedTrans === undefined) {
